@@ -4,8 +4,6 @@ module.exports = function(Coffeeshop) {
     Coffeeshop.status = function(callback){
         var currentDate = new Date();
         var currentHour = currentDate.getHours();
-        let open_hour = 6;
-        let closed_hour = 20;
 
         console.log(`current hour is ${currentHour}`);
 
@@ -20,7 +18,40 @@ module.exports = function(Coffeeshop) {
         callback(null, response);
     };
 
-    Coffeeshop.remoteMehod(
+    Coffeeshop.getName = function(id, callback){
+        Coffeeshop.findById(id, function(err, instance){
+            if (err) return callback(err);
+            if (!instance) return callback(null, 'Shop not found');
+            var response = "Name of the shop is " +  instance.name;
+            callback(null, response);
+            console.log(response);
+        })
+    }
+
+    Coffeeshop.remoteMethod(
+
+        'getName', {
+            http: {
+                path: '/getname',
+                verb: 'get'
+            },
+            accepts: {
+                arg : 'id',
+                type: 'number',
+                required: true,
+                http: {
+                    source: 'query'
+                }
+            },
+
+            returns : {arg: 'name', type : 'string'}
+
+
+        },
+    )
+
+    Coffeeshop.remoteMethod(
+
         'status', {
             http: {
                 path : '/status',
@@ -28,7 +59,7 @@ module.exports = function(Coffeeshop) {
 
             },
 
-            return : {
+            returns : {
                 arg : 'status',
                 type : 'string'
             }
